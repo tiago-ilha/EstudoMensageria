@@ -1,7 +1,18 @@
 
 services:
-  produtor:
-    image: produtor
-    build:
-      context: .
-      dockerfile: Produtor/Dockerfile
+  # produtor:
+  #   image: produtor
+  #   build:
+  #     context: .
+  #     dockerfile: Produtor/Dockerfile
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: mensageria
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS}
+    restart: always
+    ports:
+      - "5672:5672"
+      - "15672:15672"
