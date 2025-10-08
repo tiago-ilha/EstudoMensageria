@@ -1,0 +1,7 @@
+
+services:
+  produtor:
+    image: produtor
+    build:
+      context: .
+      dockerfile: Produtor/Dockerfile
