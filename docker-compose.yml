@@ -1,0 +1,8 @@
+services:
+  consumidor:
+    image: ${DOCKER_REGISTRY-}consumidor
+    build:
+      context: .
+      dockerfile: Consumidor/Dockerfile
+
+

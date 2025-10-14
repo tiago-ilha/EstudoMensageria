@@ -2,6 +2,6 @@
 {
 	public class Mensagem
 	{
-		public string Texto { get; set; }
+		public string Texto { get; set; } = string.Empty;
 	}
 }

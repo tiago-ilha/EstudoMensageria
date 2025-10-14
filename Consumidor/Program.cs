@@ -21,8 +21,6 @@ var host = Host.CreateDefaultBuilder(args)
 
 		services.AddMassTransit(x =>
 		{
-			x.SetKebabCaseEndpointNameFormatter();
-
 			// Registrar o consumer
 			x.AddConsumer<MensagemConsumer>();
 
@@ -34,9 +32,17 @@ var host = Host.CreateDefaultBuilder(args)
 					h.Password(rabbitMQConfig.Password);
 				});
 
-				cfg.ConfigureEndpoints(context);
+				cfg.ReceiveEndpoint("hello_queue", e =>
+				{
+					e.ConfigureConsumer<MensagemConsumer>(context);
+				});
 			});
 		});
+
+		// Registrar a implementação única usando MessageFramework como Singleton
+		services.AddSingleton<MessageFramework>();
+		services.AddSingleton<IMessageBroker>(provider => provider.GetRequiredService<MessageFramework>());
+		services.AddSingleton<IMessagingService>(provider => provider.GetRequiredService<MessageFramework>());
 	})
 	.Build();
 
@@ -44,6 +50,10 @@ var serviceProvider = host.Services;
 
 // Iniciar o host para garantir que o MassTransit esteja pronto
 await host.StartAsync();
+
+// Obter e iniciar o serviço de mensageria
+var messagingService = serviceProvider.GetRequiredService<IMessagingService>();
+await messagingService.StartAsync();
 
 var logger = serviceProvider.GetRequiredService<ILogger<Program>>();
 logger.LogInformation("Consumidor iniciado e aguardando mensagens...");
